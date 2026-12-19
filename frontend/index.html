@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b14">
+<title>DESIRE AI SCALPER</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#121625;--line:#252d42;--muted:#98a3b8;--text:#f3f5fb;--green:#39d98a;--red:#ff647c;--blue:#8c7bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#18203a 0,#090b14 48%);font:15px system-ui;color:var(--text)}
+main{max-width:980px;margin:auto;padding:20px 14px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:1.4px}.brand span{color:var(--blue)}.sub,.muted{color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;font-size:12px;color:var(--muted)}
+h1{font-size:26px;margin:25px 0 5px}h2{font-size:15px;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.card{background:linear-gradient(145deg,#151b2c,#101421);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.big{font-size:25px;font-weight:800;margin-top:6px;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}.purple{color:var(--blue)}
+button,input{font:inherit;border-radius:11px;border:1px solid var(--line);padding:12px;background:#0c1120;color:var(--text);width:100%}
+button{font-weight:750;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:linear-gradient(90deg,#6555e8,#8972ff);border:0}.danger{border-color:#713446;color:#ff9caf}.row{display:flex;gap:9px;margin-top:10px}.row>*{flex:1}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+.notice{border:1px solid #6b5630;background:#241e13;color:#f2d7a0;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #222a3c;font-size:13px}.kv:last-child{border:0}
+.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px;white-space:pre-wrap}
+.signal{font-size:28px;font-weight:900;letter-spacing:1px}.full{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:23px}.big{font-size:23px}}
+</style></head>
+<body><main>
+<div class="top"><div><div class="brand">DESIRE <span>TECH</span></div><div class="sub">AUTONOMOUS MARKET INTELLIGENCE</div></div><div class="pill" id="conn">● NOT CONNECTED</div></div>
+<h1>DESIRE AI SCALPER</h1><div class="muted">XM · XAUUSD · Live with confirmation</div>
+<div class="notice"><b>Risk warning:</b> Live trading is disabled by default. A $20 account may not meet XM's minimum XAUUSD volume within the risk limit. This app will refuse an unsafe trade. Never share your MT5 password or API key.</div>
+<div class="card" style="margin-top:14px">
+<h2>Secure dashboard access</h2><label>Backend API key</label><input id="key" type="password" autocomplete="off" placeholder="Enter your private API key">
+<div class="row"><button class="primary" onclick="connect()">Connect dashboard</button><button onclick="refreshAll()">Refresh</button></div><div class="status" id="msg">Backend not connected.</div>
+</div>
+<div class="grid">
+<div class="card"><div class="muted">ACCOUNT BALANCE</div><div class="big" id="balance">—</div><div class="muted" id="currency">Waiting for MT5</div></div>
+<div class="card"><div class="muted">EQUITY</div><div class="big" id="equity">—</div><div class="muted" id="floating">Floating P/L: —</div></div>
+<div class="card"><div class="muted">XAUUSD BID / ASK</div><div class="big" id="quote">—</div><div class="muted" id="spread">Spread: —</div></div>
+<div class="card"><div class="muted">AI DECISION</div><div class="signal purple" id="decision">WAIT</div><div class="muted" id="score">No analysis yet</div></div>
+<div class="card full"><h2>AI market analysis</h2><div class="kv"><span>RSI (M1)</span><b id="rsi">—</b></div><div class="kv"><span>EMA 9</span><b id="ema9">—</b></div><div class="kv"><span>EMA 21</span><b id="ema21">—</b></div><div class="kv"><span>Signal explanation</span><b id="reason">—</b></div></div>
+<div class="card full"><h2>Risk check before order</h2><div class="kv"><span>Risk allowed</span><b id="allowed">—</b></div><div class="kv"><span>Suggested volume</span><b id="volume">—</b></div><div class="kv"><span>Risk budget</span><b id="risk">—</b></div><div class="kv"><span>Risk check</span><b id="riskreason">—</b></div><div class="kv"><span>Stop loss / take profit</span><b id="levels">—</b></div></div>
+<div class="card full"><h2>Trading controls</h2><div class="row"><button class="primary" onclick="startEngine()">START ANALYSIS</button><button onclick="stopEngine()">STOP ANALYSIS</button></div><div class="row"><button class="danger" id="confirm" onclick="confirmTrade()" disabled>CONFIRM LIVE TRADE</button></div><div class="muted" style="margin-top:9px">Starting analysis does not place an order. Review the direction, entry, stop-loss, take-profit and risk before confirming. Each order requires a new confirmation.</div></div>
+<div class="card full"><h2>Open XAUUSD positions</h2><div id="positions" class="muted">No position data yet.</div></div>
+</div>
+<div class="status" id="footer"></div>
+</main>
+<script>
+let latest=null, riskData=null, timer=null;
+const $=id=>document.getElementById(id);
+function headers(){return {'X-API-Key':$('key').value.trim(),'Content-Type':'application/json'}}
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...headers(),...(opts.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||('HTTP '+r.status));return d}
+function say(s){$('msg').textContent=s}
+async function connect(){try{const s=await api('/api/status');$('conn').textContent=s.connected?'● MT5 CONNECTED':'● MT5 DISCONNECTED';$('conn').style.color=s.connected?'#39d98a':'#ff647c';say(s.connected?'Connected to MT5 bridge.':'Backend reached, MT5 not connected.');await refreshAll();if(timer)clearInterval(timer);timer=setInterval(refreshAll,3000)}catch(e){say(e.message)}}
+async function refreshAll(){try{
+ const [s,a,m,g,p]=await Promise.all([api('/api/status'),api('/api/account'),api('/api/market'),api('/api/signal'),api('/api/positions')]);
+ $('conn').textContent=s.connected?'● MT5 CONNECTED':'● MT5 DISCONNECTED';$('balance').textContent=Number(a.balance).toFixed(2);$('equity').textContent=Number(a.equity).toFixed(2);$('currency').textContent='Account '+a.login+' · '+a.server+' · '+a.currency;$('floating').textContent='Floating P/L: '+Number(a.profit).toFixed(2);
+ $('quote').textContent=Number(m.bid).toFixed(m.digits)+' / '+Number(m.ask).toFixed(m.digits);$('spread').textContent='Spread: '+m.spread_points+' points';
+ latest=g.signal;riskData=g.risk;
+ if(latest){$('decision').textContent=latest.side;$('decision').className='signal '+(latest.side==='BUY'?'green':latest.side==='SELL'?'red':'purple');$('score').textContent='Signal score '+latest.score+' · BUY '+latest.buy_score+' / SELL '+latest.sell_score;$('rsi').textContent=latest.rsi;$('ema9').textContent=Number(latest.ema9).toFixed(m.digits);$('ema21').textContent=Number(latest.ema21).toFixed(m.digits);$('reason').textContent=latest.reason;$('levels').textContent=latest.stop_loss===null?'—':latest.stop_loss+' / '+latest.take_profit}
+ if(riskData){$('allowed').textContent=riskData.allowed?'YES':'NO';$('allowed').className=riskData.allowed?'green':'red';$('volume').textContent=riskData.volume??'—';$('risk').textContent=riskData.risk_budget??'—';$('riskreason').textContent=riskData.reason||('Estimated stop loss: '+riskData.estimated_stop_loss)}
+ $('confirm').disabled=!(latest&&riskData&&riskData.allowed&&latest.side!=='WAIT'&&s.live_trading_enabled);
+ $('positions').innerHTML=p.positions.length?p.positions.map(x=>`<div class="kv"><span>${x.type} ${x.symbol} · ${x.volume} lot · #${x.ticket}</span><b class="${x.profit>=0?'green':'red'}">${Number(x.profit).toFixed(2)} <button style="width:auto;padding:5px 8px;margin-left:5px" onclick="closePosition(${x.ticket})">Close</button></b></div>`).join(''):'No open XAUUSD positions.';
+ $('footer').textContent=s.scanning?'AI analysis is running.':'AI analysis is stopped.';
+ }catch(e){say(e.message)}}
+async function startEngine(){try{const d=await api('/api/engine/start',{method:'POST'});say(d.message);await refreshAll()}catch(e){say(e.message)}}
+async function stopEngine(){try{const d=await api('/api/engine/stop',{method:'POST'});say(d.message);await refreshAll()}catch(e){say(e.message)}}
+async function confirmTrade(){if(!latest||!riskData?.allowed)return;const ok=confirm(`LIVE ORDER CONFIRMATION\n\n${latest.side} ${latest.symbol}\nEntry: ${latest.entry}\nStop loss: ${latest.stop_loss}\nTake profit: ${latest.take_profit}\nVolume: ${riskData.volume}\nEstimated risk: ${riskData.estimated_stop_loss} ${riskData.currency||''}\n\nThis can lose real money. Submit this order?`);if(!ok)return;try{const d=await api('/api/trade/confirm',{method:'POST',body:JSON.stringify({confirm:true,expected_side:latest.side,expected_symbol:latest.symbol})});say('Order accepted by MT5: '+JSON.stringify(d.execution));await refreshAll()}catch(e){say(e.message)}}
+async function closePosition(ticket){if(!confirm('Close position #'+ticket+' at the current market price?'))return;try{await api('/api/trade/close/'+ticket,{method:'POST'});say('Close request accepted.');await refreshAll()}catch(e){say(e.message)}}
+</script></body></html>
