@@ -117,10 +117,20 @@ class MT5Service:
         if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
             raise RuntimeError(f"Close failed: {getattr(result, 'comment', mt5.last_error())}")
         return {"ticket": p.ticket, "retcode": result.retcode, "comment": result.comment}
+def send_market_order(self, signal):
+        if not config.AUTO_TRADING_ENABLED:
+            raise RuntimeError("Automatic trading is disabled.")
 
-    def send_market_order(self, signal):
-        if not config.LIVE_TRADING_ENABLED:
-            raise RuntimeError("Live trading is disabled in server configuration.")
+        if not self.connect():
+            raise RuntimeError("MT5 connection failed.")
+
+        account = mt5.account_info()
+        if account is None:
+            raise RuntimeError("Cannot verify MT5 account.")
+
+        if account.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+            raise RuntimeError("Demo account required.")
+  
         info = self.ensure_symbol(signal["symbol"])
         tick = mt5.symbol_info_tick(info.name)
         if tick is None:
