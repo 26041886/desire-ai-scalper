@@ -79,8 +79,10 @@ class MT5Service:
         if not self.connect():
             raise RuntimeError(f"MT5 connection failed: {mt5.last_error()}")
         positions = mt5.positions_get(symbol=symbol) if symbol else mt5.positions_get()
-        if positions is None:
-            return []
+       if positions is None:
+            raise RuntimeError(
+                f"Could not retrieve positions: {mt5.last_error()}"
+            )
         return [{
             "ticket": p.ticket, "symbol": p.symbol,
             "type": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL",
