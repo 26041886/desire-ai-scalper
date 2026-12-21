@@ -19,3 +19,8 @@ MAX_SPREAD_POINTS = int(os.getenv("MAX_SPREAD_POINTS", "80"))
 MAX_DEVIATION_POINTS = int(os.getenv("MAX_DEVIATION_POINTS", "20"))
 MIN_SIGNAL_SCORE = int(os.getenv("MIN_SIGNAL_SCORE", "3"))
 SCAN_INTERVAL_SECONDS = int(os.getenv("SCAN_INTERVAL_SECONDS", "3"))
+# Automatic trading settings
+AUTO_TRADING_ENABLED = env_bool("AUTO_TRADING_ENABLED", False)
+DEMO_ONLY = True
+MAX_OPEN_POSITIONS = 1
+
